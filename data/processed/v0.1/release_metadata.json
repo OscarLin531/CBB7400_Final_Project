@@ -6,8 +6,8 @@
   "master_sha256": "7ab87b7f62a3ee56f059429943dc26bce6ee298bb792ae9e3c88688c56a833aa",
   "script_sha256": "d287a022607b2339210d9260ab3584f170d952768048801046b189fbdeec2b31",
   "dictionary_sha256": "9fe0673905d5555e618db3322543088fb4ac64214a55e90325393097f49412b1",
-  "pandas_version": "2.2.2",
-  "numpy_version": "2.0.0",
+  "pandas_version": "2.3.3",
+  "numpy_version": "2.0.2",
   "weight_zero_tolerance": 1e-10,
   "xpt_zero_tolerance": 1e-70,
   "sources": [
