@@ -1,0 +1,10 @@
+cycle,stage,exclusion_reason,previous_n,excluded_n,retained_n
+total,01_all_demo,Start with all DEMO records,29400,0,29400
+total,02_adults,Age missing or below 20,29400,12343,17057
+total,03_no_prior_diabetes,DIQ010 is not explicitly No (2),17057,2929,14128
+total,04_pregnancy_rule,Known pregnancy (RIDEXPRG=1),14128,186,13942
+total,05_mec_design,"Not MEC-examined, MEC weight not positive, or design fields missing",13942,619,13323
+total,06_cohort_a,HbA1c unavailable,13323,599,12724
+total,07_fpg_available,FPG unavailable,12724,6655,6069
+total,08_cohort_b,No positive fasting weight,6069,411,5658
+total,09_modeling_sample,HbA1c >=6.5%,5658,168,5490
