@@ -33,25 +33,14 @@ warnings.filterwarnings("error", category=ConvergenceWarning)
 ROOT = Path(__file__).resolve().parent
 
 #locate the clean data
-data_path = ROOT / "data" / "processed" / "v0.1" / "master_v0.1.csv"
+data_path = ROOT / "data" / "modeling" / "v0.1" / "modeling_v0.1.csv"
 
 #Read the data
-master = pd.read_csv(data_path, na_values=["NA"])
-
-print(master.head())
-print(master.shape)
-
-#Keep cohort B participants with HbA1c values below 6.5
-eligible = master["cohort_b"].eq(True) & (master["LBXGH"]<6.5)
-
-df = master.loc[eligible].copy().reset_index(drop=True)
+df = pd.read_csv(data_path, na_values=["NA"])
 print("Modeling participants:", len(df))
 
 #check that everyone has an observed FPG result
 assert df["fpg_harmonized"].notna().all(), "Some participants are missing FPG values"
-
-#create the binary outcome
-df["fpg_ge126"] = (df["fpg_harmonized"] >= 126).astype(int)
 
 print("FPG-positive participants:", df["fpg_ge126"].sum())
 print("missing BMI values:", df["BMXBMI"].isna().sum())
@@ -357,11 +346,14 @@ package_versions = {name: version(name) for name in packages}
 
 
 # record the data and model information
-master_sha = hashlib.sha256(data_path.read_bytes()).hexdigest()
+input_metadata = json.loads(
+    data_path.with_name("modeling_metadata.json").read_text()
+)
 
 metadata = {
-    "data_version": str(df["data_version"].iloc[0]),
-    "master_sha256": master_sha,
+    "data_version": input_metadata["modeling_data_version"],
+    "master_sha256": input_metadata["source_master_sha256"],
+    "modeling_sha256": hashlib.sha256(data_path.read_bytes()).hexdigest(),
     "participants": len(df),
     "fpg_positive": int(y.sum()),
     "missing_bmi": int(X["BMXBMI"].isna().sum()),

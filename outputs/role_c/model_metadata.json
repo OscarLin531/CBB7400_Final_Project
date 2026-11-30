@@ -1,6 +1,7 @@
 {
   "data_version": "0.1",
   "master_sha256": "7ab87b7f62a3ee56f059429943dc26bce6ee298bb792ae9e3c88688c56a833aa",
+  "modeling_sha256": "eaba139e58ac3292b6e46e6a20cbd9b8f0ff152704347ae5fc40a4d89a1e18e9",
   "participants": 5490,
   "fpg_positive": 170,
   "missing_bmi": 56,
@@ -45,7 +46,7 @@
     "verbose": 0,
     "warm_start": false
   },
-  "python_version": "3.9.6",
+  "python_version": "3.11.7",
   "package_versions": {
     "pandas": "2.3.3",
     "numpy": "2.0.2",
