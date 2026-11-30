@@ -11,6 +11,14 @@ Text for the CDS prototype page. This page will collect HbA1c, age, BMI, and sex
 | BMI | kg/m² |
 | Sex | Male / Female |
 
+## Eligibility questions 
+
+| Question | Options |
+|---|---|
+| Known diabetes? | Yes / No |
+| Currently pregnant? | Yes / No / Unknown (shown only if Sex = Female) |
+
+
 ## Messages
 
 | Situation | Message |
