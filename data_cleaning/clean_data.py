@@ -1,6 +1,7 @@
 """Clean and merge the NHANES files, then save the data and QC tables.
 
-Run from any directory: python data_cleaning/clean_data.py
+Run from the repository root: python3 data_cleaning/clean_data.py
+(or call the script by absolute path from any directory).
 This script does not estimate survey-weighted results.
 """
 from __future__ import annotations

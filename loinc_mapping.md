@@ -11,4 +11,4 @@ LOINC codes for the two lab tests in this project.
 
 **Source:** LOINC codes and names from loinc.org (https://loinc.org/4548-4/, https://loinc.org/1558-6/; accessed November 19, 2026).
 
-This material contains content from LOINC® (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license.
+This material contains content from LOINC® (https://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at https://loinc.org/license.
