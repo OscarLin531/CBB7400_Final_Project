@@ -1,133 +1,110 @@
-# Data processing rules
+# Data processing details
 
-Version: v0.1, ready for review. The master keeps all 29,400 participants,
-with one row per `cycle` + `SEQN`. The counts below are unweighted QC counts.
+Version v0.1. Counts are unweighted. Independent team review is pending.
 
-## 1. Inputs and joins
+## Cleaning rules
 
-We use NHANES 2013-2014, 2015-2016, and 2017-2018. Within each cycle, we
-start with DEMO and left join DIQ, GHB, GLU, FASTQX, HIQ, HUQ, and BMX by
-SEQN. DEMO includes everyone, so this keeps people who have no lab or
-questionnaire record. We then stack the three cycles.
+We combine NHANES 2013–2014, 2015–2016, and 2017–2018. Within each cycle,
+DEMO is left joined to DIQ, GHB, GLU, FASTQX, HIQ, HUQ, and BMX by SEQN.
+The master keeps all 29,400 participants, with one row per `cycle` + `SEQN`.
+Source checksums, unique IDs, and join row counts are checked before export.
+Raw files remain unchanged.
 
-The script checks source SHA-256 values against `download_manifest.csv`,
-nonmissing unique keys, source IDs inside DEMO, and unchanged join row counts.
-It stops if a check fails. Source-presence flags tell us whether an entire
-source row is absent or just an answer is missing. The original XPT files stay
-unchanged; only the fields in the variable dictionary enter the master.
+- **Zero values:** restore tiny XPT reading artifacts to zero. For weights,
+  nonnegative values below `1e-10` become zero; for other numeric fields,
+  positive values below `1e-70` become zero. Original weight readings are kept
+  in the `_read` columns. Missing weights stay missing; negative weights fail.
+- **Missing responses:** keep refusal, don't know, missing answers, and absent
+  source records separate. Codes are handled per variable, not by a general rule.
+  The full [variable dictionary](variable_dictionary.csv) records each rule.
+- **Pregnancy:** exclude only `RIDEXPRG=1`. Uncertain or unavailable public
+  pregnancy information stays in; it does not prove nonpregnancy.
+- **FPG:** keep published `LBXGLU` and create `fpg_harmonized` in mg/dL.
+  For 2013–2014, use `1.023 * LBXGLU - 0.5108`. Later cycles use published
+  values; 2015–2016 specimens measured on the older instrument were already
+  adjusted before release.
+- **Fasting:** use FASTQX fasting duration for QC, without adding another
+  inclusion cutoff. A glucose result alone does not establish eligibility;
+  cohort B also requires positive fasting weight.
+- **Other values:** no imputation or lab/BMI outlier deletion in preparation.
+  Positive, finite lab results count as available.
 
-## 2. Zero values and survey weights
+## Sample selection
 
-Some zeros read as about `5.3976e-79` in this environment. We found this in
-weights, fasting time, HUQ051, and RIDAGEYR. The 405, 396, and 357 age repairs
-restore age 0 for infants in the three cycles.
+Cohort A requires age ≥20, `DIQ010=2` (explicitly no prior diabetes), no known
+pregnancy, `RIDSTATR=2`, positive MEC weight, nonmissing `SDMVSTRA` and
+`SDMVPSU`, and valid HbA1c. Cohort B also requires valid harmonized FPG and
+positive fasting weight. Required conditions with missing information fail.
+Weights remain in the master, including six-year weights calculated by dividing
+two-year weights by three. The current model is unweighted.
 
-- Keep weight reader values in `WTMEC2YR_read` and `WTSAF2YR_read` for checking.
-- Set nonnegative weights below `1e-10` to zero. Real positive weights in these
-  files are in the thousands, far above this cutoff. Negative weights stop the
-  script; missing weights stay missing.
-- For other selected numeric fields, change only positive values below `1e-70`
-  to zero. This restores the tiny zero artifact without rounding ordinary values.
-  Counts by source and field are in `zero_repairs.csv`.
-- Check each record: `WTMEC2YR=0` should agree with `RIDSTATR=1`. There are
-  362, 427, and 550 interview-only participants, with no mismatches.
+The modeling export selects `cohort_b == True` and `LBXGH <6.5`. It removes
+168 people from B, leaving 5,490: 170 with FPG ≥126 and 5,320 below 126.
+All 56 missing BMI values remain. C fits BMI imputation and scaling separately
+within each training fold, then applies them to the validation fold.
 
-We keep the two-year weights and add six-year weights by dividing by three,
-because we combine three regular two-year cycles. Use the normalized weights
-for analysis, not the `_read` columns. Notes on NA weights and R design setup
-are in the [README](README.md#survey-weights-in-r).
+![Figure 1. Sample selection](../data/modeling/v0.1/figure1_sample_flow.svg)
 
-## 3. Missing responses and categories
+The [flow table](../data/modeling/v0.1/sample_flow.csv) records each exclusion.
+People count at their first failed step. Missing BMI does not cause exclusion.
 
-| Variable | How we handle it |
-| --- | --- |
-| DIQ010 | Keep Yes, No, Borderline, Refused, and Don't know separate. Use `not_in_diq` for an absent source row and `item_missing` for a missing answer in an existing row. Only code 2 meets the no-prior-diagnosis rule. |
-| RIDEXPRG | Exclude only 1 (known pregnancy). Keep 3 and flag it with `pregnancy_uncertain`. NA becomes `no_public_information`. Public status is restricted to females aged 20-44, so NA does not prove nonpregnancy or explain whether a question was asked. |
-| HIQ011 | Keep Yes, No, Refused, Don't know, and missing separate. |
-| HUQ030 | Keep the original categories. In `usual_care`, codes 1 and 3 become Yes; 2 becomes No. Keep nonresponse separate. |
-| HUQ051 | Keep visit ranges as categories. Code 0 means no visits; 7 means 13-15 visits; 77 means Refused; 99 means Don't know. It is not an exact visit count. |
+## Modeling columns
 
-We handle response codes field by field: 7 or 9 does not mean missing in every
-variable. We do not impute missing data or delete lab/BMI outliers. Positive,
-finite lab results meet the availability checks; unusual results can still be
-reviewed against the original files and documentation.
+| Column | Meaning and unit or code | Use |
+|---|---|---|
+| `cycle` | NHANES cycle: 2013-2014, 2015-2016, or 2017-2018 | Tracking only |
+| `SEQN` | Participant ID within the cycle | Tracking only |
+| `LBXGH` | HbA1c, percent; all values below 6.5 | Model input |
+| `RIDAGEYR` | Age, years; 80 means 80 or older | Model input |
+| `BMXBMI` | BMI, kg/m²; 56 values are `NA` | Model input |
+| `RIAGENDR` | Recorded sex: 1 = male, 2 = female | Categorical model input |
+| `fpg_harmonized` | Harmonized fasting plasma glucose, mg/dL | Answer source only |
+| `fpg_ge126` | 1 if harmonized FPG ≥126; otherwise 0 | Model outcome |
 
-## 4. Fasting measurements and instrument bridging
+Only the four marked inputs enter the model. FPG and its label are answers;
+IDs and cycle are for tracking. C records any sex encoding used for training.
+D uses the units and codes above for page inputs.
 
-We use FASTQX for `PHAFSTHR` and `PHAFSTMN` in every cycle. The GLU_H versions
-stay in `PHAFSTHR_glu` and `PHAFSTMN_glu` for comparison; later GLU files do not
-have them, so these columns are NA in later cycles.
+## Version and checks
 
-In 2013-2014, both sources have values for 3,291 people and agree exactly for
-each field. Another 5,891 records have a value on only one side for each field.
-So the difference here is coverage, rather than different answers from the same
-person. The two source-comparison exports show both types of checks.
+The source is `data/processed/v0.1/master_v0.1.csv`. Its agreed SHA-256 is:
 
-Fasting time is an extra QC field in v0.1, not another inclusion cutoff. A
-positive published fasting weight indicates eligibility for the weighted fasting
-analysis. Having a glucose result alone is not enough.
+```text
+7ab87b7f62a3ee56f059429943dc26bce6ee298bb792ae9e3c88688c56a833aa
+```
 
-Keep published `LBXGLU` in mg/dL and create `fpg_harmonized`:
+The exporter checks this hash before selecting participants.
+`data/modeling/v0.1/modeling_metadata.json` records the source hash, export hash,
+script hash, selection, and counts. Compare `modeling_sha256` with:
 
-- 2013-2014: `1.023 * LBXGLU - 0.5108` (CDC's forward bridge).
-- 2015-2016 and 2017-2018: use `LBXGLU` as published.
+```bash
+shasum -a 256 data/modeling/v0.1/modeling_v0.1.csv
+```
 
-CDC already forward-adjusted the 2015-2016 samples measured on C501 before
-release; see the [GLU_J comparability notes](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/GLU_J.htm).
-Applying the bridge again would double-correct these values. We do not use
-LBDGLUSI. QC tables show threshold crossings in all available measurements and
-in B separately, with raw and harmonized values in the changed-record export.
+Record that checksum in analysis outputs. Report changes to A so the team can
+review a new version together. Existing QC tables under `data/processed/v0.1/qc/`
+cover joins, zero repairs, weights, missingness, categories, fasting-source
+agreement, and FPG threshold changes. The full master and its metadata remain
+unchanged by modeling export.
 
-## 5. Analysis samples and screening rules
+## Report Methods draft
 
-We keep everyone in the master and add eligibility flags. A required condition
-with missing information gives a False eligibility flag; source fields and
-response labels help explain the reason.
+We combined 24 files from three NHANES cycles (2013–2018) into a 29,400-participant
+master table by participant ID within each cycle. We preserved missing responses,
+repaired zero-value reading artifacts, and harmonized 2013–2014 fasting plasma
+glucose (FPG) as 1.023 × published FPG − 0.5108 mg/dL. The eligible paired-test
+sample included adults aged ≥20 years who explicitly reported no prior diabetes
+diagnosis, were not known to be pregnant, completed the examination, had valid
+HbA1c and FPG results, positive examination and fasting weights, and complete
+survey design fields (n=5,658). Restricting HbA1c to <6.5% left 5,490 participants;
+170 had FPG ≥126 mg/dL. Inputs were HbA1c, age, BMI, and sex. We retained 56 missing
+BMI values for imputation within training folds. The export records the source
+master SHA-256 and its own checksum. Model evaluation is unweighted.
 
-A (`cohort_a`) requires:
+## Sources
 
-1. Age >=20 and DIQ010=2.
-2. RIDEXPRG is not 1. Uncertain or unavailable public pregnancy status stays in.
-3. RIDSTATR=2, positive MEC weight, and nonmissing SDMVSTRA and SDMVPSU.
-4. Positive, finite HbA1c.
-
-B (`cohort_b`) also requires positive, finite harmonized FPG and positive fasting
-weight. B is therefore a subset of A.
-
-HbA1c positivity is >=6.5%; FPG positivity is >=126 mg/dL after bridging.
-Unavailable tests keep NA positivity. We assign the four paired-test categories
-only inside B; others receive `not_in_cohort_b`. These are screening categories,
-not confirmed clinical diagnoses.
-
-The flow table counts exclusions in this order: DEMO -> adult -> explicit No ->
-pregnancy rule -> MEC/design eligibility -> HbA1c (A) -> FPG -> fasting weight
-(B). Each person counts at their first failed step. Both flow tables give the
-previous, excluded, and remaining counts for each cycle and the total.
-
-## 6. Current unweighted checks
-
-| Check | 2013-2014 | 2015-2016 | 2017-2018 | Total |
-| --- | ---: | ---: | ---: | ---: |
-| All DEMO records | 10,175 | 9,971 | 9,254 | 29,400 |
-| A | 4,486 | 4,234 | 4,004 | 12,724 |
-| B | 2,020 | 1,831 | 1,807 | 5,658 |
-| FPG present, fasting weight zero, all ages | 245 | 229 | 180 | 654 |
-| FPG classification changed, all valid measurements | 20 | 0 | 0 | 20 |
-| FPG classification changed within B | 8 | 0 | 0 | 8 |
-
-These are not population estimates. If data or rules change, rerun the script
-and use the updated QC exports.
-
-## 7. QC file guide
-
-- `file_inventory.csv`: source dimensions and checksums.
-- `join_checks.csv`: row counts, IDs outside DEMO, and absent source rows.
-- `zero_repairs.csv` / `weight_checks.csv`: zero repairs, missing weights,
-  minimum positive weights, and MEC-status checks.
-- `sample_flow.csv` / `sample_flow_long.csv`: sequential exclusions.
-- `fpg_checks.csv` / `fpg_classification_changes.csv`: glucose eligibility and
-  bridge effects, including records that cross the threshold.
-- `fasting_source_comparison.csv` / `fasting_source_differences.csv`: agreement
-  denominators and records with unequal values or different missingness.
-- `missingness.csv`: missing counts by field and cycle.
-- `category_counts.csv`: response reasons and unweighted phenotype counts.
+Source URLs and checksums for all 24 files are in
+[`download_manifest.csv`](../download_manifest.csv); each cycle's codebook links
+are also recorded in the master's `release_metadata.json`.
+Key documentation: [FPG instrument bridge](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2015/DataFiles/GLU_I.htm)
+and [FPG eligibility and published adjustments](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/GLU_J.htm).

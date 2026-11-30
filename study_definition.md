@@ -67,7 +67,7 @@ The outcome will be used only to train and evaluate the model, never as an input
 
 Logistic regression will use the four inputs to estimate each participant's probability of FPG ≥126 mg/dL (the probability between 0 and 1).
 
-**Alert cutoff.** A participant will receive an alert if their probability is above a cutoff. Role C will use the training data to select a cutoff that flags a similar proportion of participants as the HbA1c ≥6.0% rule, then apply it to the validation data.
+**Alert cutoff.** A participant will receive an alert if their probability is above a cutoff. In each fold, Role C will use the 90th percentile of training probabilities as the cutoff (about 10% alerted), then apply it unchanged to the validation data. This is close to the 10.5% alert rate of the HbA1c ≥6.0% rule.
 
 ## Comparator rule
 
@@ -103,10 +103,10 @@ The model will identify more participants with FPG ≥126 mg/dL than the compara
 
 ## References
 
-American Diabetes Association Professional Practice Committee for Diabetes, Bajaj, M., McCoy, R.G., Balapattabi, K., Bannuru, R.R., Bellini, N.J., Bennett, A.K., Beverly, E.A., Briggs Early, K., ChallaSivaKanaka, S., Echouffo-Tcheugui, J.B., Everett, B.M., Garg, R., Laffel, L.M., Lal, R., Matfin, G., Pandya, N., Pekas, E.J., Peters, A.L., Pilla, S.J., Romeo, G.R., Rosas, S.E., Segal, A.R., Simmons, K.M., Szmuilowicz, E.D. and ElSayed, N.A. (2026) '2. Diagnosis and classification of diabetes: standards of care in diabetes—2026', *Diabetes Care*, 49(Supplement_1), pp. S27–S49. Available at: https://doi.org/10.2337/dc26-S002.
+American Diabetes Association Professional Practice Committee for Diabetes, Bajaj, M., McCoy, R.G., Balapattabi, K., Bannuru, R.R., Bellini, N.J., Bennett, A.K., Beverly, E.A., Briggs Early, K., ChallaSivaKanaka, S., Echouffo-Tcheugui, J.B., Everett, B.M., Garg, R., Laffel, L.M., Lal, R., Matfin, G., Pandya, N., Pekas, E.J., Peters, A.L., Pilla, S.J., Romeo, G.R., Rosas, S.E., Segal, A.R., Simmons, K.M., Szmuilowicz, E.D. and ElSayed, N.A. (2026) '2. Diagnosis and classification of diabetes: standards of care in diabetes—2026', *Diabetes Care*, 49(Supplement_1), pp. S27–S49. Available at: [DOI](https://doi.org/10.2337/dc26-S002); [article record](https://pmc.ncbi.nlm.nih.gov/articles/PMC12690183/).
 
-Bang, H., Edwards, A.M., Bomback, A.S., Ballantyne, C.M., Brillon, D., Callahan, M.A., Teutsch, S.M., Mushlin, A.I. and Kern, L.M. (2009) 'Development and validation of a patient self-assessment score for diabetes risk', *Annals of Internal Medicine*, 151(11), pp. 775–783. Available at: https://doi.org/10.7326/0003-4819-151-11-200912010-00005.
+Bang, H., Edwards, A.M., Bomback, A.S., Ballantyne, C.M., Brillon, D., Callahan, M.A., Teutsch, S.M., Mushlin, A.I. and Kern, L.M. (2009) 'Development and validation of a patient self-assessment score for diabetes risk', *Annals of Internal Medicine*, 151(11), pp. 775–783. Available at: [DOI](https://doi.org/10.7326/0003-4819-151-11-200912010-00005); [article record](https://pubmed.ncbi.nlm.nih.gov/19949143/).
 
-Khan, H.A., Ola, M.S., Alhomida, A.S., Sobki, S.H. and Khan, S.A. (2014) 'Evaluation of HbA1c criteria for diagnosis of diabetes mellitus: a retrospective study of 12 785 type 2 Saudi male patients', *Endocrine Research*, 39(2), pp. 61–65. Available at: https://doi.org/10.3109/07435800.2013.828740.
+Khan, H.A., Ola, M.S., Alhomida, A.S., Sobki, S.H. and Khan, S.A. (2014) 'Evaluation of HbA1c criteria for diagnosis of diabetes mellitus: a retrospective study of 12 785 type 2 Saudi male patients', *Endocrine Research*, 39(2), pp. 61–65. Available at: [DOI](https://doi.org/10.3109/07435800.2013.828740); [article record](https://pubmed.ncbi.nlm.nih.gov/24067131/).
 
-Selvin, E., Steffes, M.W., Zhu, H., Matsushita, K., Wagenknecht, L., Pankow, J., Coresh, J. and Brancati, F.L. (2010) 'Glycated hemoglobin, diabetes, and cardiovascular risk in nondiabetic adults', *New England Journal of Medicine*, 362(9), pp. 800–811. Available at: https://doi.org/10.1056/NEJMoa0908359.
+Selvin, E., Steffes, M.W., Zhu, H., Matsushita, K., Wagenknecht, L., Pankow, J., Coresh, J. and Brancati, F.L. (2010) 'Glycated hemoglobin, diabetes, and cardiovascular risk in nondiabetic adults', *New England Journal of Medicine*, 362(9), pp. 800–811. Available at: [DOI](https://doi.org/10.1056/NEJMoa0908359); [article record](https://www.nejm.org/doi/abs/10.1056/NEJMoa0908359).
