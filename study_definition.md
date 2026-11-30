@@ -93,6 +93,8 @@ We will test the model with five-fold cross-validation. We will split the partic
 
 Validation is internal only. No independent external dataset will be used.
 
+Model training and evaluation will not use NHANES survey weights, as the goal of this project is to assess classification performance rather than estimate US population prevalence.
+
 ## Intended use
 
 This prototype is designed to help clinicians decide whether to order an FPG test. It is for adults aged ≥20 years with no known diabetes, who are not known to be pregnant, and whose HbA1c is below 6.5%. The tool estimates the probability that FPG is ≥126 mg/dL. If this probability is above the alert cutoff, it prompts the clinician to consider an FPG test for further diabetes evaluation. It does not diagnose diabetes.
