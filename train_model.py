@@ -1,3 +1,9 @@
+"""Train and internally validate the logistic regression CDS prototype.
+
+Read the v0.1 modeling CSV and its release metadata. Save validation metrics,
+out-of-fold predictions, plots, and the fitted model bundle to outputs/role_c/.
+"""
+
 from pathlib import Path
 import pandas as pd
 
@@ -26,7 +32,7 @@ from sklearn.metrics import confusion_matrix, roc_curve
 
 from sklearn.exceptions import ConvergenceWarning
 
-#stop tranining if not converge
+# Stop training if the model does not converge.
 warnings.filterwarnings("error", category=ConvergenceWarning)
 
 
@@ -37,6 +43,30 @@ data_path = ROOT / "data" / "modeling" / "v0.1" / "modeling_v0.1.csv"
 
 #Read the data
 df = pd.read_csv(data_path, na_values=["NA"])
+input_metadata = json.loads(
+    data_path.with_name("modeling_metadata.json").read_text(encoding="utf-8")
+)
+modeling_sha256 = hashlib.sha256(data_path.read_bytes()).hexdigest()
+if modeling_sha256 != input_metadata["modeling_sha256"]:
+    raise ValueError(
+        f"SHA-256 mismatch for {data_path.name}. "
+        "Use the v0.1 modeling CSV with its matching metadata."
+    )
+
+observed_counts = {
+    "rows": len(df),
+    "positive outcomes": int(df["fpg_ge126"].eq(1).sum()),
+    "missing BMI values": int(df["BMXBMI"].isna().sum()),
+}
+expected_counts = {"rows": 5490, "positive outcomes": 170, "missing BMI values": 56}
+for label, expected in expected_counts.items():
+    observed = observed_counts[label]
+    if observed != expected:
+        raise ValueError(
+            f"Unexpected modeling data: expected {expected:,} {label}, "
+            f"found {observed:,}."
+        )
+
 print("Modeling participants:", len(df))
 
 #check that everyone has an observed FPG result
@@ -76,8 +106,6 @@ print("\nModel pipeline:\n", make_model())
 
 cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=7400)
 
-# inspect the participants
-
 #storage for out-of-fold predictions
 oof_prob = np.full(len(y), np.nan)
 oof_alert = np.zeros(len(y), dtype=bool)
@@ -111,7 +139,7 @@ for fold, (train_idx, val_idx) in enumerate(cv.split(X, y), start=1):
     fold_auc = roc_auc_score(y_val, val_prob)
     fold_results.append({"fold": fold, "cutoff": cutoff, "auc": fold_auc, "alert_rate": val_alert.mean()})
 
-    # Check that every participant received a prediction
+# Check that every participant received a prediction.
 assert np.isfinite(oof_prob).all(), "Missing validation predictions"
 assert (oof_fold >0).all(), "Missing fold assignments"
 
@@ -346,14 +374,10 @@ package_versions = {name: version(name) for name in packages}
 
 
 # record the data and model information
-input_metadata = json.loads(
-    data_path.with_name("modeling_metadata.json").read_text()
-)
-
 metadata = {
     "data_version": input_metadata["modeling_data_version"],
     "master_sha256": input_metadata["source_master_sha256"],
-    "modeling_sha256": hashlib.sha256(data_path.read_bytes()).hexdigest(),
+    "modeling_sha256": modeling_sha256,
     "participants": len(df),
     "fpg_positive": int(y.sum()),
     "missing_bmi": int(X["BMXBMI"].isna().sum()),

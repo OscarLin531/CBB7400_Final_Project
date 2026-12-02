@@ -32,6 +32,21 @@ The master has 29,400 participants. The shared modeling export has 5,490
 participants, 170 FPG-positive outcomes, and 56 missing BMI values. The export
 keeps missing BMI for processing within training folds.
 
+## Train the model
+
+Use Python 3.11, the version used for the reviewed run. From the repository root,
+install the pinned model dependencies and run training:
+
+```bash
+python3 -m pip install -r outputs/role_c/requirements-model.txt
+python3 train_model.py
+```
+
+The script checks the v0.1 modeling CSV against its metadata and validates the
+cohort counts before training. Results are saved in `outputs/role_c/`, including
+the fold results, model-versus-rule comparison, out-of-fold predictions, plots,
+fitted model bundle, and run metadata.
+
 ## Team files
 
 - [Data preparation and handoff](data_cleaning/README.md)
