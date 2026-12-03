@@ -1,0 +1,60 @@
+{
+  "data_version": "0.1",
+  "master_sha256": "7ab87b7f62a3ee56f059429943dc26bce6ee298bb792ae9e3c88688c56a833aa",
+  "modeling_sha256": "eaba139e58ac3292b6e46e6a20cbd9b8f0ff152704347ae5fc40a4d89a1e18e9",
+  "participants": 5490,
+  "fpg_positive": 170,
+  "missing_bmi": 56,
+  "features": [
+    "LBXGH",
+    "RIDAGEYR",
+    "BMXBMI",
+    "female"
+  ],
+  "female_encoding": {
+    "male": 0,
+    "female": 1
+  },
+  "age_encoding": "80 represents age >=80; cap higher ages at 80",
+  "outcome": "Same-visit fpg_harmonized >=126 mg/dL",
+  "eligible_population": "Age >=20, no known diabetes, not known pregnant, HbA1c <6.5%",
+  "cv_folds": 5,
+  "shuffle": true,
+  "random_state": 7400,
+  "threshold_selection": "90th percentile of training probabilities",
+  "threshold_operator": ">",
+  "final_cutoff": 0.0771053204952748,
+  "mean_validation_fold_auc": 0.8061919504643964,
+  "survey_weighted": false,
+  "cluster_separated_cv": false,
+  "calibration_assessed": false,
+  "external_validation": false,
+  "logistic_regression_parameters": {
+    "C": 1.0,
+    "class_weight": null,
+    "dual": false,
+    "fit_intercept": true,
+    "intercept_scaling": 1,
+    "l1_ratio": null,
+    "max_iter": 1000,
+    "multi_class": "deprecated",
+    "n_jobs": null,
+    "penalty": "l2",
+    "random_state": null,
+    "solver": "lbfgs",
+    "tol": 0.0001,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "python_version": "3.11.7",
+  "package_versions": {
+    "pandas": "2.3.3",
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "scikit-learn": "1.6.1",
+    "matplotlib": "3.9.4",
+    "joblib": "1.5.3"
+  },
+  "prototype_missing_inputs": "Require all four inputs before calculating a probability",
+  "intended_use": "Research demonstration only; not for clinical use or national prevalence estimates"
+}
