@@ -61,3 +61,21 @@ metadata. D should use the [modeling columns table](data_cleaning/PROCESSING.md#
 for input units and codes. Model training
 and CDS implementation are separate team tasks. Independent review of the data
 handoff is pending.
+
+
+## CDS prototype
+
+Use Python 3.11. Install dependencies and run from the repository root:
+
+```bash
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+The app loads `outputs/role_c/cds_model.joblib`.
+It requires HbA1c, age, BMI, sex, and eligibility answers.
+Missing inputs and out-of-scope cases do not receive predictions.
+
+Four fictional demonstration cases cover an alert, no alert,
+missing BMI, and HbA1c outside the model scope.
+Independent review is pending.
