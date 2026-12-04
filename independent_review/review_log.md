@@ -57,8 +57,13 @@ and the same probabilities (max |Δ| 6×10⁻¹⁶). Features are ordered as [LB
 `clean_data.py` → `export_model_data.py` → 11 unit tests (OK) → `train_model.py`, all run from a fresh clone.
 `model_comparison.csv` is byte-identical to the committed file. `cv_fold_results.csv` and `oof_predictions.csv`
 differ only at ≤4×10⁻¹⁴, with the same folds and alerts. `train_model.py` reports "Saved model reload check: passed".
-The full rerun, including the CDS page, will be done once the page is merged (due 12/4).
+Full end-to-end rerun (data → model → CDS page), with PRs #8 and #9 merged locally, completed 2026-12-04 — all steps reproduce; see `page_test_results.md`.
 
-## 4. CDS page tests — expected results written before testing (page pending)
+## 4. CDS page tests — round 1: 21/25; round 2 (after fix): 22/25
 
-See `page_test_plan.md`.
+Tested PR #9 against the pre-written `page_test_plan.md`. All functional checks pass in both rounds:
+probabilities match the saved model, the cutoff boundary and sex encoding are correct, and missing or
+out-of-scope inputs never produce a probability. After round 1 the calibration note was added (now passes).
+The remaining three label checks (exact "not for clinical use" wording, visible LOINC code, model version)
+were accepted after discussion with the page author. Demo-case test T13 is deferred to the presentation.
+Details: `page_test_results.md`.
