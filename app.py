@@ -309,4 +309,6 @@ if calculate:
                     "probability is strictly greater than this cutoff."
                 )
 
+            st.caption("Calibration has not been assessed.")
+
        
