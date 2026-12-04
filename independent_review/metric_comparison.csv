@@ -1,0 +1,40 @@
+check,metric,original,recomputed,match
+OOF file: model,alerts,544.0,544.0,True
+OOF file: model,tp,74.0,74.0,True
+OOF file: model,fp,470.0,470.0,True
+OOF file: model,tn,4850.0,4850.0,True
+OOF file: model,fn,96.0,96.0,True
+OOF file: model,sensitivity,0.4352941176470588,0.43529411764705883,True
+OOF file: model,specificity,0.9116541353383458,0.9116541353383458,True
+OOF file: model,ppv,0.1360294117647058,0.13602941176470587,True
+OOF file: model,alert_rate,0.0990892531876138,0.09908925318761384,True
+OOF file: model,mean_fold_auc,0.8061919504643964,0.8061919504643964,True
+OOF file: rule,alerts,576.0,576.0,True
+OOF file: rule,tp,76.0,76.0,True
+OOF file: rule,fp,500.0,500.0,True
+OOF file: rule,tn,4820.0,4820.0,True
+OOF file: rule,fn,94.0,94.0,True
+OOF file: rule,sensitivity,0.4470588235294118,0.4470588235294118,True
+OOF file: rule,specificity,0.9060150375939848,0.9060150375939849,True
+OOF file: rule,ppv,0.1319444444444444,0.13194444444444445,True
+OOF file: rule,alert_rate,0.1049180327868852,0.10491803278688525,True
+OOF file: fold 1,auc,0.9019515701017248,0.9019515701017249,True
+OOF file: fold 2,auc,0.7344095532950023,0.7344095532950023,True
+OOF file: fold 3,auc,0.7969648385670057,0.7969648385670057,True
+OOF file: fold 4,auc,0.8069991154356478,0.8069991154356478,True
+OOF file: fold 5,auc,0.7906346749226006,0.7906346749226006,True
+Refit: fold 1,cutoff,0.0755090311433936,0.07550903114339373,True
+Refit: fold 2,cutoff,0.0782326760891872,0.07823267608918716,True
+Refit: fold 3,cutoff,0.0776070818126388,0.07760708181263881,True
+Refit: fold 4,cutoff,0.0773032102827844,0.0773032102827845,True
+Refit: fold 5,cutoff,0.0770122962206925,0.07701229622069251,True
+Refit: model,alerts,544.0,544.0,True
+Refit: model,tp,74.0,74.0,True
+Refit: model,fp,470.0,470.0,True
+Refit: model,tn,4850.0,4850.0,True
+Refit: model,fn,96.0,96.0,True
+Refit: model,sensitivity,0.4352941176470588,0.43529411764705883,True
+Refit: model,specificity,0.9116541353383458,0.9116541353383458,True
+Refit: model,ppv,0.1360294117647058,0.13602941176470587,True
+Refit: model,alert_rate,0.0990892531876138,0.09908925318761384,True
+Refit: model,mean_fold_auc,0.8061919504643964,0.8061919504643964,True
