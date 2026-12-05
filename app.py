@@ -191,7 +191,7 @@ if calculate:
     # A known exclusion is enough to stop prediction, even if other
     # fields have not yet been completed.
     if outside_scope:
-        st.warning("Outside the scope of this model.")
+        st.info("Outside the scope of this model.")
 
         for reason in outside_scope:
             st.write(f"- {reason}")
@@ -211,7 +211,7 @@ if calculate:
         st.caption("No model probability was calculated.")
 
     elif missing:
-        st.warning("Insufficient information.")
+        st.info("Insufficient information.")
         st.write(
             "Probability cannot be calculated. "
             "Please complete all required fields."
@@ -261,7 +261,7 @@ if calculate:
                     "glucose testing based on the clinical context."
                 )
             else:
-                st.info("No alert triggered")
+                st.success("No alert triggered")
                 st.write(
                     "This result does not rule out abnormal glucose "
                     "levels or replace routine screening and "
