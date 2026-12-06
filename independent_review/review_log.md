@@ -7,7 +7,7 @@ Environment: fresh clone, Python 3.11.18 (Linux), packages pinned from `outputs/
 ## 1. Modeling data check — PASS
 
 Script: `check_cohort.py`. Rebuilt cohort B from base NHANES variables in `master_v0.1.csv`
-(age ≥20, DIQ010 = 2, RIDEXPRG ≠ 1, RIDSTATR = 2, valid HbA1c, valid FPG, WTSAF2YR > 0), with
+(age ≥20, DIQ010 = 2, RIDEXPRG ≠ 1, RIDSTATR = 2, WTMEC2YR > 0, non-missing SDMVSTRA/SDMVPSU, valid HbA1c, valid FPG, WTSAF2YR > 0), with
 my own 2013–14 FPG conversion (1.023 × LBXGLU − 0.5108). I did not use `cohort_b` or `fpg_harmonized`.
 
 | Check | Expected | Independent result | Pass |
@@ -20,15 +20,13 @@ my own 2013–14 FPG conversion (1.023 × LBXGLU − 0.5108). I did not use `coh
 | LBXGH, age, BMI, sex values | identical | identical | ✅ |
 | Outcome label `fpg_ge126` | identical | identical | ✅ |
 | Rule baseline (HbA1c ≥6.0%) | 576 alerts, 76 TP | 576, 76 (sens 44.7%, spec 90.6%, PPV 13.2%) | ✅ |
-| No outcome-carrying columns in export | none | only cycle, SEQN, 4 inputs, fpg_harmonized, fpg_ge126 | ✅ |
+| Outcome columns not used as inputs | outcome kept only as label | Outcome columns (`fpg_harmonized`, `fpg_ge126`) are kept for training and checking, but are not used as model inputs | ✅ |
 
-**Issue found (minor; results not affected):** regenerating `modeling_v0.1.csv` on Linux gives
-SHA-256 `724a9bdf…`, not the committed `eaba139e…`. The difference is the last floating-point digit
-of `fpg_harmonized` in 26 rows from 2013–14 (max |Δ| = 4×10⁻¹⁴). All labels and all downstream metrics are
-identical. The same result appears with pandas 2.2.2, so the cause is the platform (macOS/Apple Silicon
-vs Linux floating-point arithmetic), not the pandas version. The master SHA matches on both platforms.
-*Suggested fix:* round `fpg_harmonized` to a fixed number of decimals (e.g. 4) before writing the
-CSV, or state in the README that the modeling SHA is platform-specific.
+**Note (results not affected):** regenerating `modeling_v0.1.csv` in a Linux environment gives
+SHA-256 `724a9bdf…`, not the committed `eaba139e…`. The difference is a tiny floating-point difference
+in the last digit of `fpg_harmonized` in 26 rows from 2013–14 (max |Δ| = 4×10⁻¹⁴), arising when the CSV
+is read or written; the exact cause has not been confirmed. All labels and downstream metrics are identical,
+and the master SHA matches. The committed v0.1 CSV remains the shared version.
 
 ## 2. Independent recomputation of model metrics — PASS (39/39)
 

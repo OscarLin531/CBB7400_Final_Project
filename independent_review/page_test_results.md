@@ -73,8 +73,16 @@ Python 3.11.18 on Linux; `pip install -r requirements.txt -r outputs/role_c/requ
 | Step | Result |
 |---|---|
 | `clean_data.py` | 29,400 × 56; master SHA-256 `7ab87b7f…` matches |
-| `export_model_data.py` | 5,490 / 170 / 56 ✅ (CSV SHA is platform-specific, see `review_log.md`) |
+| `export_model_data.py` | 5,490 / 170 / 56 ✅ (CSV SHA differs by a tiny floating-point difference; labels and metrics identical, see `review_log.md`) |
 | Unit tests | 11/11 OK |
 | `train_model.py` | Mean fold AUC 0.806; model 544 alerts / 74 TP; rule 576 / 76; cutoff 0.077105; `model_comparison.csv` byte-identical to the committed file |
 | `streamlit run app.py` | Server starts, health check OK, no errors |
 | Page tests on the regenerated bundle | 22/25 (round 2 above) |
+
+## Recheck after review feedback — 2026-12-05, `main` @ `bd479e6` (PR #9 merged)
+
+`page_tests.py` was tightened following review: T11 now passes only when the app runs without error and the
+field stays empty; any app exception, missing widget, or accepted value counts as FAIL. A deliberately broken
+copy of the page (BMI minimum lowered to −100) correctly fails T11. On the merged page all results are unchanged:
+**22/25**, with the same three accepted label items. `check_cohort.py` now also applies `WTMEC2YR > 0` and
+non-missing `SDMVSTRA`/`SDMVPSU`; the cohort is unchanged (5,658 → 5,490 / 170 / 56).

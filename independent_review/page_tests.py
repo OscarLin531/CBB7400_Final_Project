@@ -63,16 +63,23 @@ prob_case("T09a", 5.9, 55, 30, "M")
 prob_case("T09b", 5.9, 55, 30, "F")
 msg_case("T10", "6.7, 50, 28, F", dict(h=6.7, a=50, bmi=28, sex="F"), ["Outside the scope"])
 
-# T11 invalid values: widget min/max should block them
+# T11 invalid values: widget min/max should block them.
+# PASS only when the app runs without error and the field stays empty (value rejected).
+# Any app exception, missing widget, or accepted value counts as FAIL.
 for lab, v in [("BMI (kg/m²)", -5.0), ("HbA1c (%)", 0.0)]:
     at = AppTest.from_file(APP, default_timeout=30).run()
+    widgets = {w.label: w for w in at.number_input}
+    if lab not in widgets:
+        record("T11", f"{lab} = {v}", "rejected (field stays empty)", "widget not found", False); continue
     try:
-        {w.label: w for w in at.number_input}[lab].set_value(v); at.run()
-        blocked = bool(at.exception) or {w.label: w for w in at.number_input}[lab].value != v
-        res = "blocked" if blocked else f"accepted value {v}"
+        widgets[lab].set_value(v); at.run()
     except Exception as e:
-        blocked, res = True, f"blocked ({type(e).__name__})"
-    record("T11", f"{lab} = {v}", "rejected/blocked", res, blocked)
+        record("T11", f"{lab} = {v}", "rejected (field stays empty)", f"test error: {type(e).__name__}", False); continue
+    if at.exception:
+        record("T11", f"{lab} = {v}", "rejected (field stays empty)", "app raised an exception", False); continue
+    value = {w.label: w for w in at.number_input}[lab].value
+    record("T11", f"{lab} = {v}", "rejected (field stays empty)",
+           "rejected" if value is None else f"accepted value {value}", value is None)
 
 # T12 static labelling on a valid result page
 at, text, prob = run(5.2, 30, 22, "F")

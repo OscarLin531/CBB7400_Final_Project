@@ -17,6 +17,8 @@ e = (
     (m.RIDSTATR == 2) &                     # completed MEC exam
     (m.LBXGH > 0) & np.isfinite(m.LBXGH) &
     (fpg > 0) & np.isfinite(fpg) &
+    (m.WTMEC2YR > 0) &                      # MEC exam weight > 0
+    m.SDMVSTRA.notna() & m.SDMVPSU.notna() &  # survey design variables present
     (m.WTSAF2YR > 0)                        # fasting-subsample weight > 0
 )
 print("my cohort B:", e.sum(), "| cohort_b column:", m.cohort_b.sum(), "| agree row-wise:", (e == m.cohort_b).all())
