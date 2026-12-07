@@ -36,7 +36,8 @@ The modeling CSV is included in Git. The full master is generated locally under
   Keep the 56 missing BMI values for imputation within training folds.
 - **D:** use the units and codes in the modeling columns table of
   [PROCESSING.md](PROCESSING.md#modeling-columns). Do not request FPG.
-- **E:** independently check selection, counts, and checksums. Review is pending.
+- **E:** independently check selection, counts, and checksums. Verified; see
+  [review_log.md](../independent_review/review_log.md).
 - **F:** use Figure 1 and the [Methods draft](PROCESSING.md#report-methods-draft).
 
 Read [PROCESSING.md](PROCESSING.md) for cleaning rules, sample selection,

@@ -14,25 +14,25 @@ Full per-check output: `page_test_results.csv`.
 
 | ID | Input (HbA1c, age, BMI, sex) | Expected | Actual | Pass |
 |---|---|---|---|---|
-| T01 | 6.3, 65, 35, M | p = 26.49%, alert | 26.49%, alert | ✅ |
-| T02 | 5.2, 30, 22, F | p = 0.27%, no alert; does not say "normal" | 0.27%, no alert; no "normal" | ✅ ✅ |
-| T03 | 5.8, 50, blank BMI, M | "Insufficient information", no probability | as expected | ✅ |
-| T04 | 6.5, 50, 28, F | out of scope (diabetes-range text), no probability | as expected | ✅ |
-| T05 | 6.4, 50, 28, F | p = 9.89%, alert | 9.89%, alert | ✅ |
-| T06a/b | 5.8, 80 / 85, 27, M | both p = 9.72%; age-80 note shown for 85 | 9.72% for both; note shown | ✅ ✅ ✅ |
-| T07 | 5.8, 19, 27, M | out of scope (age <20) | as expected | ✅ |
-| T08a | 5.9, 50, 32.5, M | p = 7.71% (just below cutoff), no alert | as expected | ✅ |
-| T08b | 5.9, 50, 32.6, M | p = 7.74% (just above cutoff), alert | as expected | ✅ |
-| T09a/b | 5.9, 55, 30, M / F | M 7.80% alert; F 3.83% no alert (sex encoding correct) | as expected | ✅ ✅ |
-| T10 | 6.7, 50, 28, F | out of scope | as expected | ✅ |
-| T11 | BMI −5; HbA1c 0 | blocked | values rejected by the input widgets (field stays empty) | ✅ ✅ |
-| T12 | "not for clinical use" label | shown on page | **missing** | ❌ |
-| T12 | calibration footer (`page_text.md`) | shown on page | **missing** | ❌ |
-| T12 | LOINC 4548-4 | shown on page | **only in a hover tooltip** | ❌ |
-| T12 | model version | shown on page | **missing** | ❌ |
+| T01 | 6.3, 65, 35, M | p = 26.49%, alert | 26.49%, alert | PASS |
+| T02 | 5.2, 30, 22, F | p = 0.27%, no alert; does not say "normal" | 0.27%, no alert; no "normal" | PASS (2 checks) |
+| T03 | 5.8, 50, blank BMI, M | "Insufficient information", no probability | as expected | PASS |
+| T04 | 6.5, 50, 28, F | out of scope (diabetes-range text), no probability | as expected | PASS |
+| T05 | 6.4, 50, 28, F | p = 9.89%, alert | 9.89%, alert | PASS |
+| T06a/b | 5.8, 80 / 85, 27, M | both p = 9.72%; age-80 note shown for 85 | 9.72% for both; note shown | PASS (3 checks) |
+| T07 | 5.8, 19, 27, M | out of scope (age <20) | as expected | PASS |
+| T08a | 5.9, 50, 32.5, M | p = 7.71% (just below cutoff), no alert | as expected | PASS |
+| T08b | 5.9, 50, 32.6, M | p = 7.74% (just above cutoff), alert | as expected | PASS |
+| T09a/b | 5.9, 55, 30, M / F | M 7.80% alert; F 3.83% no alert (sex encoding correct) | as expected | PASS (2 checks) |
+| T10 | 6.7, 50, 28, F | out of scope | as expected | PASS |
+| T11 | BMI −5; HbA1c 0 | blocked | values rejected by the input widgets (field stays empty) | PASS (2 checks) |
+| T12 | "not for clinical use" label | shown on page | **missing** | FAIL |
+| T12 | calibration footer (`page_text.md`) | shown on page | **missing** | FAIL |
+| T12 | LOINC 4548-4 | shown on page | **only in a hover tooltip** | FAIL |
+| T12 | model version | shown on page | **missing** | FAIL |
 | T13 | demo cases: page p = script p | — | **not run** (no demo cases in the repo) | — |
-| T14 | known diabetes = Yes; pregnant = Yes | out of scope | as expected | ✅ ✅ |
-| T14 | pregnancy = Unknown | computes, with caveat | 0.70%, caveat shown | ✅ ✅ |
+| T14 | known diabetes = Yes; pregnant = Yes | out of scope | as expected | PASS (2 checks) |
+| T14 | pregnancy = Unknown | computes, with caveat | 0.70%, caveat shown | PASS (2 checks) |
 
 Every probability shown on the page matches the probability recomputed independently from the saved model bundle
 (at the page's 2-decimal display precision). The alert decision uses the unrounded p > cutoff in all cases,
@@ -73,7 +73,7 @@ Python 3.11.18 on Linux; `pip install -r requirements.txt -r outputs/role_c/requ
 | Step | Result |
 |---|---|
 | `clean_data.py` | 29,400 × 56; master SHA-256 `7ab87b7f…` matches |
-| `export_model_data.py` | 5,490 / 170 / 56 ✅ (CSV SHA differs by a tiny floating-point difference; labels and metrics identical, see `review_log.md`) |
+| `export_model_data.py` | 5,490 / 170 / 56 PASS (CSV SHA differs by a tiny floating-point difference; labels and metrics identical, see `review_log.md`) |
 | Unit tests | 11/11 OK |
 | `train_model.py` | Mean fold AUC 0.806; model 544 alerts / 74 TP; rule 576 / 76; cutoff 0.077105; `model_comparison.csv` byte-identical to the committed file |
 | `streamlit run app.py` | Server starts, health check OK, no errors |

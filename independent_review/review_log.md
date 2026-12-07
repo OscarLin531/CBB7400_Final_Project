@@ -12,15 +12,15 @@ my own 2013–14 FPG conversion (1.023 × LBXGLU − 0.5108). I did not use `coh
 
 | Check | Expected | Independent result | Pass |
 |---|---|---|---|
-| Master SHA-256 after rerunning `clean_data.py` | 7ab87b7f… | 7ab87b7f… | ✅ |
-| Cohort B (row-by-row match with `cohort_b`) | 5,658 | 5,658, identical rows | ✅ |
-| Excluded for HbA1c ≥6.5% | 168 | 168 | ✅ |
-| Modeling n / positives / missing BMI | 5,490 / 170 / 56 | 5,490 / 170 / 56 | ✅ |
-| Same participants as export (cycle + SEQN) | all | 5,490 matched, 0 extra | ✅ |
-| LBXGH, age, BMI, sex values | identical | identical | ✅ |
-| Outcome label `fpg_ge126` | identical | identical | ✅ |
-| Rule baseline (HbA1c ≥6.0%) | 576 alerts, 76 TP | 576, 76 (sens 44.7%, spec 90.6%, PPV 13.2%) | ✅ |
-| Outcome columns not used as inputs | outcome kept only as label | Outcome columns (`fpg_harmonized`, `fpg_ge126`) are kept for training and checking, but are not used as model inputs | ✅ |
+| Master SHA-256 after rerunning `clean_data.py` | 7ab87b7f… | 7ab87b7f… | PASS |
+| Cohort B (row-by-row match with `cohort_b`) | 5,658 | 5,658, identical rows | PASS |
+| Excluded for HbA1c ≥6.5% | 168 | 168 | PASS |
+| Modeling n / positives / missing BMI | 5,490 / 170 / 56 | 5,490 / 170 / 56 | PASS |
+| Same participants as export (cycle + SEQN) | all | 5,490 matched, 0 extra | PASS |
+| LBXGH, age, BMI, sex values | identical | identical | PASS |
+| Outcome label `fpg_ge126` | identical | identical | PASS |
+| Rule baseline (HbA1c ≥6.0%) | 576 alerts, 76 TP | 576, 76 (sens 44.7%, spec 90.6%, PPV 13.2%) | PASS |
+| Outcome columns not used as inputs | outcome kept only as label | Outcome columns (`fpg_harmonized`, `fpg_ge126`) are kept for training and checking, but are not used as model inputs | PASS |
 
 **Note (results not affected):** regenerating `modeling_v0.1.csv` in a Linux environment gives
 SHA-256 `724a9bdf…`, not the committed `eaba139e…`. The difference is a tiny floating-point difference
@@ -41,8 +41,8 @@ OOF probabilities match the saved ones to within 4×10⁻¹⁶.
 
 | Strategy | Mean fold AUC | Alert rate | Captured /170 | Sens | Spec | PPV | Match? |
 |---|---|---|---|---|---|---|---|
-| HbA1c ≥6.0% rule | — | 10.5% (576) | 76 | 44.7% | 90.6% | 13.2% | ✅ |
-| Logistic model | 0.806 | 9.9% (544) | 74 | 43.5% | 91.2% | 13.6% | ✅ |
+| HbA1c ≥6.0% rule | — | 10.5% (576) | 76 | 44.7% | 90.6% | 13.2% | PASS |
+| Logistic model | 0.806 | 9.9% (544) | 74 | 43.5% | 91.2% | 13.6% | PASS |
 
 Per-fold AUCs (0.902, 0.734, 0.797, 0.807, 0.791) and per-fold cutoffs all match.
 Note for the report: pooled OOF AUC = 0.803. This is not the prespecified metric, so do not report it as the main result.

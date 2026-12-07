@@ -1,6 +1,7 @@
 # Data processing details
 
-Version v0.1. Counts are unweighted. Independent team review is pending.
+Version v0.1. Counts are unweighted. Independently verified by the team; see
+[review_log.md](../independent_review/review_log.md).
 
 ## Cleaning rules
 
